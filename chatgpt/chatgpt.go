@@ -14,10 +14,12 @@ import (
 
 	"github.com/rs/zerolog/log"
 
+	"comcent-io/voice-bot/models"
 	"github.com/openai/openai-go"
 	"github.com/openai/openai-go/option"
 	"github.com/openai/openai-go/packages/ssestream"
 	"github.com/openai/openai-go/responses"
+	"github.com/openai/openai-go/shared"
 )
 
 // ChatGPT represents the main struct holding all data
@@ -133,12 +135,8 @@ func (c *ChatGPT) run() {
 				tools = []map[string]any{} // Use empty slice on error
 			}
 
-			stream := c.client.Responses.NewStreaming(context.Background(), responses.ResponseNewParams{
-				Input: responses.ResponseNewParamsInputUnion{OfInputItemList: messagesToSend},
-
-				Model: openai.ChatModelGPT4_1Mini,
-				Tools: FormatResponseApiTools(tools, c.voiceBot),
-			})
+			stream := c.client.Responses.NewStreaming(context.Background(),
+				llmRequest(messagesToSend, FormatResponseApiTools(tools, c.voiceBot)))
 
 			log.Info().Msg("Created run stream")
 
@@ -163,6 +161,17 @@ func (c *ChatGPT) run() {
 	// Close output channels to propagate close signal
 	log.Info().Msg("ChatGPT: Closing output channels")
 	close(c.OutChannel)
+}
+
+// llmRequest is one turn of the DEEPGRAM_AND_OPENAI pipeline: the configured
+// model, with the reasoning effort that keeps spoken replies quick.
+func llmRequest(input []responses.ResponseInputItemUnionParam, tools []responses.ToolUnionParam) responses.ResponseNewParams {
+	return responses.ResponseNewParams{
+		Input:     responses.ResponseNewParamsInputUnion{OfInputItemList: input},
+		Model:     models.LLM(),
+		Reasoning: shared.ReasoningParam{Effort: shared.ReasoningEffort(models.LLMReasoningEffort())},
+		Tools:     tools,
+	}
 }
 
 func (c *ChatGPT) Pipe(inputChannel chan audioMessage.AudioMessage) {

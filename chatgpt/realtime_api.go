@@ -5,6 +5,7 @@ import (
 	"comcent-io/voice-bot/audioMessage"
 	"comcent-io/voice-bot/comcentApi"
 	mcpclient "comcent-io/voice-bot/mcpClient"
+	"comcent-io/voice-bot/models"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -65,7 +66,9 @@ func (r *RealTimeApi) connectRealtimeApi(ctx context.Context) (*openairt.Conn, e
 	apiKey := os.Getenv("OPENAI_API_KEY")
 	client := openairt.NewClient(apiKey)
 
-	conn, err := client.Connect(ctx)
+	// Named explicitly: left to the library, it picked a model OpenAI has
+	// since shut down. See package models.
+	conn, err := client.Connect(ctx, openairt.WithModel(models.Realtime()))
 	if err != nil {
 		return nil, err
 	}

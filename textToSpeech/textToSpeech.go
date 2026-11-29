@@ -2,6 +2,7 @@ package textToSpeech
 
 import (
 	"comcent-io/voice-bot/audioMessage"
+	"comcent-io/voice-bot/models"
 	"context"
 	"os"
 	"time"
@@ -29,7 +30,7 @@ func NewTextToSpeech() *TextToSpeech {
 func (s *TextToSpeech) run() {
 
 	options := interfaces.SpeakOptions{
-		Model:      "aura-asteria-en",
+		Model:      models.TTS(),
 		Encoding:   "mulaw",
 		Container:  "none",
 		SampleRate: 8000,

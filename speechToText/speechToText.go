@@ -8,6 +8,7 @@ import (
 
 	"comcent-io/voice-bot/audioMessage"
 
+	"comcent-io/voice-bot/models"
 	interfacesv1 "github.com/deepgram/deepgram-go-sdk/pkg/api/listen/v1/websocket/interfaces"
 	"github.com/deepgram/deepgram-go-sdk/pkg/client/interfaces"
 	dgClient "github.com/deepgram/deepgram-go-sdk/pkg/client/listen"
@@ -25,7 +26,7 @@ func (s *SpeechToText) run() {
 	}
 	transcriptOptions := interfaces.LiveTranscriptionOptions{
 		Language:    "en-US",
-		Model:       "nova-2",
+		Model:       models.STT(),
 		SmartFormat: true,
 		Channels:    1,
 		SampleRate:  8000,
